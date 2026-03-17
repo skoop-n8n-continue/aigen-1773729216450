@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic Oasis Wayfinding</title>
+    <!-- Prevent caching -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <link rel="stylesheet" href="styles.css?v=ab2c3">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for a soft, welcoming look -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Fox Valley<br><span>Oasis</span></h1>
+                <p>Welcome to the center of it all.</p>
+            </div>
+
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search stores, dining...">
+            </div>
+
+            <div class="categories">
+                <button class="category-btn active" data-category="all">All</button>
+                <button class="category-btn" data-category="fashion"><i class="fas fa-tshirt"></i> Fashion</button>
+                <button class="category-btn" data-category="jewelry"><i class="fas fa-gem"></i> Jewelry</button>
+                <button class="category-btn" data-category="dining"><i class="fas fa-utensils"></i> Dining</button>
+                <button class="category-btn" data-category="services"><i class="fas fa-info-circle"></i> Services</button>
+            </div>
+
+            <div class="store-list-container">
+                <ul id="storeList" class="store-list">
+                    <!-- Stores will be populated by JS -->
+                </ul>
+            </div>
+
+            <div class="kiosk-location">
+                <div class="kiosk-dot"></div>
+                <span>You are here (Level 1)</span>
+            </div>
+        </aside>
+
+        <!-- Main Map Area -->
+        <main class="map-area">
+
+            <div class="map-controls">
+                <button class="map-btn" id="zoomIn" title="Zoom In"><i class="fas fa-plus"></i></button>
+                <button class="map-btn" id="zoomOut" title="Zoom Out"><i class="fas fa-minus"></i></button>
+                <button class="map-btn" id="resetView" title="Reset View"><i class="fas fa-expand"></i></button>
+            </div>
+
+            <div class="map-container" id="mapContainer">
+                <!-- SVG Map will be dynamically loaded or inline here -->
+                <div class="svg-wrapper" id="svgWrapper">
+                    <svg id="mallMap" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Drop Shadows -->
+                            <filter id="soft-shadow" x="-10%" y="-10%" width="130%" height="130%">
+                                <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.08"/>
+                            </filter>
+                            <filter id="store-shadow" x="-10%" y="-10%" width="130%" height="130%">
+                                <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.12"/>
+                            </filter>
+                            <filter id="tree-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#000000" flood-opacity="0.15"/>
+                            </filter>
+                            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                            </filter>
+
+                            <!-- Patterns -->
+                            <pattern id="grass-pattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <rect width="40" height="40" fill="#7CB342"/>
+                                <circle cx="10" cy="10" r="1.5" fill="#8BC34A" opacity="0.6"/>
+                                <circle cx="30" cy="25" r="2" fill="#689F38" opacity="0.6"/>
+                                <circle cx="20" cy="5" r="1" fill="#8BC34A" opacity="0.6"/>
+                                <path d="M5,35 Q10,30 15,35" stroke="#689F38" fill="none" stroke-width="1.5" opacity="0.5"/>
+                            </pattern>
+                            <pattern id="floor-pattern" x="0" y="0" width="60" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <rect width="60" height="20" fill="#e8e1d7"/>
+                                <line x1="0" y1="0" x2="0" y2="20" stroke="#dfd6cb" stroke-width="1"/>
+                                <line x1="0" y1="20" x2="60" y2="20" stroke="#dfd6cb" stroke-width="1"/>
+                                <line x1="30" y1="0" x2="30" y2="20" stroke="#dfd6cb" stroke-width="1"/>
+                            </pattern>
+                            <pattern id="wood-pattern" x="0" y="0" width="100" height="20" patternUnits="userSpaceOnUse">
+                                <rect width="100" height="20" fill="#d09664"/>
+                                <path d="M0,5 Q25,8 50,4 T100,5" stroke="#c08552" fill="none" stroke-width="0.5"/>
+                                <path d="M0,12 Q30,10 60,15 T100,12" stroke="#bd7e4a" fill="none" stroke-width="0.8"/>
+                                <path d="M0,18 Q40,19 70,16 T100,17" stroke="#e0aa7c" fill="none" stroke-width="0.5"/>
+                            </pattern>
+
+                            <!-- Gradients -->
+                            <linearGradient id="water-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#4fc3f7"/>
+                                <stop offset="100%" stop-color="#0288d1"/>
+                            </linearGradient>
+                            <linearGradient id="wall-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="100%" stop-color="#f0ece1"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Background Floor -->
+                        <rect x="-1000" y="-1000" width="3000" height="3000" fill="#f7f4ea" />
+
+                        <!-- Main Hallway Path -->
+                        <path d="M 100,400 Q 400,400 600,400 T 1100,400" fill="none" stroke="url(#floor-pattern)" stroke-width="200" stroke-linecap="round"/>
+                        <path d="M 600,100 L 600,700" fill="none" stroke="url(#floor-pattern)" stroke-width="200" stroke-linecap="round"/>
+
+                        <g id="map-content">
+                            <!-- Stores Group (Pseudo 3D) -->
+                            <g id="stores-layer">
+                                <!-- Top Left Stores -->
+                                <g class="store" data-id="s1" data-name="Francesca's" data-category="fashion" transform="translate(250, 150)">
+                                    <rect class="store-wall" x="0" y="20" width="180" height="100" rx="12" fill="#d8d1c7" />
+                                    <rect class="store-roof" x="0" y="0" width="180" height="100" rx="12" fill="url(#wall-gradient)" filter="url(#store-shadow)"/>
+                                    <text x="90" y="55" font-family="Nunito" font-weight="700" font-size="16" fill="#554940" text-anchor="middle">Francesca's</text>
+                                </g>
+
+                                <g class="store" data-id="s2" data-name="Sunglass Hut" data-category="fashion" transform="translate(450, 150)">
+                                    <rect class="store-wall" x="0" y="20" width="120" height="100" rx="12" fill="#d8d1c7" />
+                                    <rect class="store-roof" x="0" y="0" width="120" height="100" rx="12" fill="url(#wall-gradient)" filter="url(#store-shadow)"/>
+                                    <text x="60" y="55" font-family="Nunito" font-weight="700" font-size="14" fill="#554940" text-anchor="middle">Sunglass Hut</text>
+                                </g>
+
+                                <!-- Bottom Left Stores -->
+                                <g class="store" data-id="s3" data-name="Helzberg Diamonds" data-category="jewelry" transform="translate(200, 550)">
+                                    <rect class="store-wall" x="0" y="20" width="220" height="120" rx="12" fill="#b0d4c6" />
+                                    <rect class="store-roof" x="0" y="0" width="220" height="120" rx="12" fill="#e8f4f0" filter="url(#store-shadow)"/>
+                                    <text x="110" y="65" font-family="Nunito" font-weight="800" font-size="16" fill="#2d6a4f" text-anchor="middle">Helzberg Diamonds</text>
+                                </g>
+
+                                <!-- Top Right Stores -->
+                                <g class="store" data-id="s4" data-name="Vans" data-category="fashion" transform="translate(730, 150)">
+                                    <rect class="store-wall" x="0" y="20" width="140" height="100" rx="12" fill="#d8d1c7" />
+                                    <rect class="store-roof" x="0" y="0" width="140" height="100" rx="12" fill="url(#wall-gradient)" filter="url(#store-shadow)"/>
+                                    <text x="70" y="55" font-family="Nunito" font-weight="800" font-size="20" fill="#cc0000" text-anchor="middle">VANS</text>
+                                </g>
+
+                                <g class="store" data-id="s5" data-name="Imagination Playground" data-category="services" transform="translate(890, 150)">
+                                    <rect class="store-wall" x="0" y="20" width="180" height="100" rx="12" fill="#d8d1c7" />
+                                    <rect class="store-roof" x="0" y="0" width="180" height="100" rx="12" fill="#ffffff" filter="url(#store-shadow)"/>
+                                    <text x="90" y="45" font-family="Nunito" font-weight="700" font-size="14" fill="#1976d2" text-anchor="middle">Imagination</text>
+                                    <text x="90" y="65" font-family="Nunito" font-weight="700" font-size="14" fill="#d32f2f" text-anchor="middle">Playground</text>
+                                </g>
+
+                                <!-- Bottom Right Stores -->
+                                <g class="store" data-id="s6" data-name="Brighton" data-category="jewelry" transform="translate(730, 550)">
+                                    <rect class="store-wall" x="0" y="20" width="160" height="120" rx="12" fill="#d8d1c7" />
+                                    <rect class="store-roof" x="0" y="0" width="160" height="120" rx="12" fill="url(#wall-gradient)" filter="url(#store-shadow)"/>
+                                    <text x="80" y="65" font-family="Nunito" font-weight="700" font-size="18" fill="#554940" text-anchor="middle">Brighton</text>
+                                </g>
+
+                                <g class="store" data-id="s7" data-name="Dining Oasis" data-category="dining" transform="translate(910, 550)">
+                                    <rect class="store-wall" x="0" y="20" width="180" height="120" rx="12" fill="#f0d5b6" />
+                                    <rect class="store-roof" x="0" y="0" width="180" height="120" rx="12" fill="#fdf0df" filter="url(#store-shadow)"/>
+                                    <text x="90" y="65" font-family="Nunito" font-weight="800" font-size="18" fill="#d35400" text-anchor="middle">Dining Oasis</text>
+                                </g>
+                            </g>
+
+                            <!-- Path Drawing Layer (dynamically added by JS) -->
+                            <g id="path-layer"></g>
+
+                            <!-- Center Oasis Area -->
+                            <g id="center-oasis" transform="translate(600, 400)">
+                                <!-- Central Grass Area -->
+                                <path d="M -200,-50 Q -100,-150 0,-120 T 200,-50 Q 250,50 150,120 T -50,150 Q -250,100 -200,-50 Z"
+                                      fill="url(#grass-pattern)" filter="url(#soft-shadow)"/>
+
+                                <!-- Curved seating edges -->
+                                <path d="M -180,60 Q -50,130 130,80" fill="none" stroke="url(#wood-pattern)" stroke-width="15" stroke-linecap="round" filter="url(#soft-shadow)"/>
+
+                                <!-- Center Water Fountain -->
+                                <g transform="translate(-80, 70)">
+                                    <!-- Base/Wall -->
+                                    <ellipse cx="0" cy="10" rx="80" ry="35" fill="#423933" />
+                                    <!-- Wood coping -->
+                                    <ellipse cx="0" cy="0" rx="85" ry="40" fill="none" stroke="url(#wood-pattern)" stroke-width="12" filter="url(#soft-shadow)" />
+                                    <!-- Water -->
+                                    <ellipse cx="0" cy="0" rx="76" ry="33" fill="url(#water-gradient)" />
+                                    <!-- Fountain sprays -->
+                                    <path d="M -20,0 Q -10,-30 0,0 M 0,0 Q 10,-40 0,0 M 20,0 Q 10,-30 0,0" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8"/>
+                                    <circle cx="0" cy="-20" r="15" fill="#ffffff" filter="url(#glow)" opacity="0.4"/>
+                                </g>
+
+                                <!-- Large Wooden Trees -->
+                                <!-- Tree 1 (Left) -->
+                                <g class="tree-structure" transform="translate(-150, -40)">
+                                    <!-- Trunk -->
+                                    <path d="M -15,100 C -10,20 10,20 15,100 Z" fill="url(#wood-pattern)" />
+                                    <!-- Branches/Canopy -->
+                                    <path d="M 0,40 C -80,-20 -40,-80 0,-100 C 40,-80 80,-20 0,40" fill="none" stroke="url(#wood-pattern)" stroke-width="8" opacity="0.9" filter="url(#tree-shadow)"/>
+                                    <path d="M -5,50 C -60,0 -30,-50 0,-70 C 30,-50 60,0 5,50" fill="none" stroke="url(#wood-pattern)" stroke-width="6" opacity="0.9"/>
+                                    <path d="M -10,60 C -100,20 -60,-20 0,-40 C 60,-20 100,20 10,60" fill="none" stroke="url(#wood-pattern)" stroke-width="5" opacity="0.9"/>
+                                    <!-- Leaves hanging -->
+                                    <circle cx="-30" cy="-30" r="25" fill="#4CAF50" opacity="0.8" filter="url(#glow)"/>
+                                    <circle cx="30" cy="-10" r="20" fill="#2E7D32" opacity="0.8" filter="url(#glow)"/>
+                                    <circle cx="0" cy="-50" r="22" fill="#66BB6A" opacity="0.8" filter="url(#glow)"/>
+                                </g>
+
+                                <!-- Tree 2 (Right) -->
+                                <g class="tree-structure" transform="translate(100, -80)">
+                                    <!-- Trunk -->
+                                    <path d="M -15,140 C -10,40 10,40 15,140 Z" fill="url(#wood-pattern)" />
+                                    <!-- Branches/Canopy (Bowl shaped) -->
+                                    <path d="M -100,0 C -50,60 50,60 100,0 C 120,-30 -120,-30 -100,0 Z" fill="none" stroke="url(#wood-pattern)" stroke-width="8" opacity="0.9" filter="url(#tree-shadow)"/>
+                                    <path d="M -80,10 C -40,50 40,50 80,10" fill="none" stroke="url(#wood-pattern)" stroke-width="6" opacity="0.9"/>
+                                    <path d="M -60,20 C -20,40 20,40 60,20" fill="none" stroke="url(#wood-pattern)" stroke-width="5" opacity="0.9"/>
+                                    <!-- Inner greenery -->
+                                    <ellipse cx="0" cy="5" rx="90" ry="25" fill="#388E3C" opacity="0.9" filter="url(#glow)"/>
+                                    <ellipse cx="0" cy="15" rx="70" ry="15" fill="#1B5E20" opacity="0.6"/>
+                                </g>
+
+                                <!-- Tree 3 (Bottom Right) -->
+                                <g class="tree-structure" transform="translate(180, 50)">
+                                    <!-- Trunk -->
+                                    <path d="M -12,80 C -8,10 8,10 12,80 Z" fill="url(#wood-pattern)" />
+                                    <!-- Branches -->
+                                    <path d="M 0,30 C -60,-10 -30,-60 0,-80 C 30,-60 60,-10 0,30" fill="none" stroke="url(#wood-pattern)" stroke-width="7" opacity="0.9" filter="url(#tree-shadow)"/>
+                                    <circle cx="-20" cy="-20" r="18" fill="#4CAF50" opacity="0.8" filter="url(#glow)"/>
+                                    <circle cx="20" cy="-30" r="22" fill="#2E7D32" opacity="0.8" filter="url(#glow)"/>
+                                </g>
+
+                                <!-- People / Tables -->
+                                <g id="seating-1" transform="translate(0, 0)">
+                                    <circle cx="0" cy="0" r="12" fill="#e74c3c" filter="url(#soft-shadow)"/> <!-- Red table -->
+                                    <circle cx="-15" cy="-10" r="5" fill="#f1c40f" /> <!-- Yellow chair -->
+                                    <circle cx="15" cy="10" r="5" fill="#3498db" /> <!-- Blue chair -->
+                                    <circle cx="10" cy="-15" r="5" fill="#2ecc71" /> <!-- Green chair -->
+                                </g>
+                                <g id="seating-2" transform="translate(-70, -40)">
+                                    <circle cx="0" cy="0" r="12" fill="#f1c40f" filter="url(#soft-shadow)"/> <!-- Yellow table -->
+                                    <circle cx="-15" cy="0" r="5" fill="#e74c3c" />
+                                    <circle cx="15" cy="0" r="5" fill="#e74c3c" />
+                                </g>
+                                <g id="seating-3" transform="translate(100, 80)">
+                                    <circle cx="0" cy="0" r="12" fill="#3498db" filter="url(#soft-shadow)"/> <!-- Blue table -->
+                                    <circle cx="0" cy="-15" r="5" fill="#e74c3c" />
+                                    <circle cx="0" cy="15" r="5" fill="#f1c40f" />
+                                </g>
+
+                                <!-- Red Fox Sculpture -->
+                                <g id="fox-sculpture" transform="translate(-150, 60)">
+                                    <path d="M 0,0 L 20,-15 L 40,5 L 20,20 Z" fill="#cc0000" filter="url(#store-shadow)"/>
+                                    <path d="M 40,5 L 60,-5 L 50,15 Z" fill="#aa0000" />
+                                    <path d="M 20,-15 L 10,-30 L 25,-25 Z" fill="#dd0000" />
+                                    <path d="M 30,-10 L 20,-25 L 35,-20 Z" fill="#aa0000" />
+                                </g>
+
+                            </g>
+
+                            <!-- Kiosk Location Marker -->
+                            <g id="kiosk-marker" transform="translate(600, 580)">
+                                <circle cx="0" cy="0" r="20" fill="rgba(231, 76, 60, 0.2)" />
+                                <circle cx="0" cy="0" r="10" fill="rgba(231, 76, 60, 0.4)" />
+                                <circle cx="0" cy="0" r="6" fill="#e74c3c" filter="url(#soft-shadow)"/>
+                                <text x="0" y="-15" font-family="Nunito" font-weight="800" font-size="14" fill="#e74c3c" text-anchor="middle">You Are Here</text>
+                            </g>
+
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Store Info Overlay -->
+            <div id="storeInfoOverlay" class="store-info-overlay hidden">
+                <button class="close-btn" id="closeStoreInfo"><i class="fas fa-times"></i></button>
+                <div class="store-info-header">
+                    <h2 id="infoStoreName">Store Name</h2>
+                    <span id="infoStoreCategory" class="category-badge">Fashion</span>
+                </div>
+                <div class="store-info-body">
+                    <p><i class="fas fa-clock"></i> Open until 9:00 PM</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Level 1, Near Center Oasis</p>
+                </div>
+                <div class="store-info-actions">
+                    <button id="btnTakeMeThere" class="btn-primary"><i class="fas fa-route"></i> Take Me There</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="script.js?v=ab2c3"></script>
+</body>
+</html>
